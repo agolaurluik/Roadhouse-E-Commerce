@@ -130,7 +130,7 @@ erDiagram
 
 ## Configuration Guide
 
-**✅ You must complete this section first before running the project.**
+### You must complete this section first before running the project!
 
 ### 1. Clone and Create Environment Files
 
