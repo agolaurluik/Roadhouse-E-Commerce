@@ -1,0 +1,1577 @@
+{
+  "info": {
+    "_postman_id": "37a44836-6830-4dad-972d-6cd7f5cc8b49",
+    "name": "RoadhouseStrings Copy",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "38690384",
+    "_collection_link": "https://go.postman.co/collection/38690384-37a44836-6830-4dad-972d-6cd7f5cc8b49?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "AUTHENTICATION",
+      "item": [
+        {
+          "name": "Login & Register",
+          "item": [
+            {
+              "name": "Register User Request",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"firstName\": \"John\",\r\n  \"lastName\": \"Doe\",\r\n  \"email\": \"john.doe@example.com\",\r\n  \"password\": \"SecurePassword123!\",\r\n  \"phone\": \"+1234567890\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:8080/api/auth/register",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Login User Request",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Parse the JSON response",
+                      "const jsonData = pm.response.json();",
+                      "",
+                      "// Extract and save the accessToken to a collection variable",
+                      "pm.collectionVariables.set(\"accessToken\", jsonData.accessToken);",
+                      "",
+                      "// Extract refresh token from Set-Cookie header (HttpOnly cookie)",
+                      "const setCookieHeader = pm.response.headers.get(\"Set-Cookie\") || \"\";",
+                      "const refreshMatch = setCookieHeader.match(/refreshToken=([^;]+)/);",
+                      "if (refreshMatch && refreshMatch[1]) {",
+                      "  pm.collectionVariables.set(\"refreshTokenOld\", refreshMatch[1]);",
+                      "  pm.collectionVariables.set(\"refreshToken\", refreshMatch[1]);",
+                      "}",
+                      "",
+                      "pm.test(\"Login returns access token\", function () {",
+                      "  pm.expect(jsonData.accessToken).to.be.a(\"string\").and.not.empty;",
+                      "});",
+                      "",
+                      "pm.test(\"Login sets refresh token cookie\", function () {",
+                      "  pm.expect(refreshMatch, \"refresh token cookie not found\").to.not.be.null;",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"email\": \"johny1.doe@example.com\",\r\n  \"password\": \"SecurePassword123!\",\r\n  \"totpCode\": \"PA9T-3GIU\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:8080/api/auth/login",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Refresh 1 - Rotate Token",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Refresh 1 succeeds\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const body = pm.response.json();",
+                      "pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+                      "",
+                      "const setCookieHeader = pm.response.headers.get(\"Set-Cookie\") || \"\";",
+                      "const refreshMatch = setCookieHeader.match(/refreshToken=([^;]+)/);",
+                      "pm.test(\"Refresh 1 returns a new refresh token cookie\", function () {",
+                      "  pm.expect(refreshMatch, \"refresh token cookie not found\").to.not.be.null;",
+                      "});",
+                      "",
+                      "if (refreshMatch && refreshMatch[1]) {",
+                      "  pm.collectionVariables.set(\"refreshTokenNew\", refreshMatch[1]);",
+                      "  pm.test(\"New refresh token differs from old token\", function () {",
+                      "    pm.expect(refreshMatch[1]).to.not.eql(pm.collectionVariables.get(\"refreshTokenOld\"));",
+                      "  });",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              },
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refreshToken\": \"{{refreshTokenOld}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:8080/api/auth/refresh",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "auth",
+                    "refresh"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Refresh 2 - Reuse Old Token (Should Fail)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Reusing old refresh token is rejected\", function () {",
+                      "  pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "const errorBody = pm.response.json();",
+                      "pm.test(\"Response includes refresh token error\", function () {",
+                      "  pm.expect(errorBody.error).to.be.a(\"string\");",
+                      "  pm.expect(errorBody.error.toLowerCase()).to.include(\"refresh token\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              },
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refreshToken\": \"{{refreshTokenOld}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:8080/api/auth/refresh",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "auth",
+                    "refresh"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Refresh 3 - Use New Token (Should Succeed)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Using rotated refresh token succeeds\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Refresh 3 returns access token\", function () {",
+                      "  pm.expect(body.accessToken).to.be.a(\"string\").and.not.empty;",
+                      "});",
+                      "pm.collectionVariables.set(\"accessToken\", body.accessToken);"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              },
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refreshToken\": \"{{refreshTokenNew}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:8080/api/auth/refresh",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "auth",
+                    "refresh"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Log out Request",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"refreshToken\": \"{{refreshToken}}\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:8080/api/auth/logout",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "auth",
+                    "logout"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Me Request",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8080/api/users/me",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "users",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "2FA",
+          "item": [
+            {
+              "name": "Enable 2FA",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:8080/api/auth/2fa/enable",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "auth",
+                    "2fa",
+                    "enable"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Verify 2FA",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"code\": \"123456\"  // 6-digit code from authenticator app\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:8080/api/auth/2fa/verify",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "auth",
+                    "2fa",
+                    "verify"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Disable 2FA",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8080/api/auth/2fa/disable",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "auth",
+                    "2fa",
+                    "disable"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Password recovery",
+          "item": [
+            {
+              "name": "Recover Password",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"email\": \"johny1.doe@example.com\"\r\n}"
+                },
+                "url": {
+                  "raw": "http://localhost:8080/api/auth/recover-password",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "auth",
+                    "recover-password"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Reset Password",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"token\": \"a1b2c3d4-e5f6-7890-g1h2-i3j4k5l6m7n8\",\r\n  \"newPassword\": \"NewSecurePassword123!\"\r\n}"
+                },
+                "url": {
+                  "raw": "http://localhost:8080/api/auth/reset-password",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "auth",
+                    "reset-password"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "ADMIN",
+          "item": [
+            {
+              "name": "New Request",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"email\": \"admin@example.com\",\r\n  \"password\": \"12345678\"\r\n  \r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:8080/api/auth/login",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "New Request",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": ""
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "refresh",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/auth/refresh",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "auth",
+                "refresh"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "PRODUCT REQUESTS",
+      "item": [
+        {
+          "name": "CREATE PRODUCT",
+          "item": [
+            {
+              "name": "Create Product(Electric)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "product",
+                      "type": "file",
+                      "uuid": "8ef04cf2-8d0a-4b7f-a489-99d6e4e9bbfa",
+                      "src": "///wsl.localhost/Ubuntu/home/agolaurluik/roadhousestrings/backend/postman/Json_Files/electricGuitar.json"
+                    },
+                    {
+                      "key": "image",
+                      "type": "file",
+                      "uuid": "c850c570-3515-4666-ab39-21dc1ea239a0",
+                      "src": "///wsl.localhost/Ubuntu/home/agolaurluik/roadhousestrings/backend/postman/Json_Files/electricGuitarIMG2.png"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "http://localhost:8080/api/products",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "products"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Create Product (Acoustic)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "product",
+                      "type": "file",
+                      "uuid": "11a3c5fb-80fd-4e28-aa95-19f5116afef0",
+                      "src": "///wsl.localhost/Ubuntu/home/agolaurluik/roadhousestrings/backend/postman/Json_Files/acousticGuitar.json"
+                    },
+                    {
+                      "key": "image",
+                      "type": "file",
+                      "uuid": "fc8dfee5-bb8e-469a-8321-4f9493ba8c63",
+                      "src": "///wsl.localhost/Ubuntu/home/agolaurluik/roadhousestrings/backend/postman/Json_Files/acousticGuitarIMG.png"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "http://localhost:8080/api/products",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "products"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Create Product (Bass)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "product",
+                      "type": "file",
+                      "uuid": "b5dcd36b-f2ee-4580-a904-8847e4dc8cee",
+                      "src": "///wsl.localhost/Ubuntu/home/agolaurluik/roadhousestrings/backend/postman/Json_Files/bassGuitar.json"
+                    },
+                    {
+                      "key": "image",
+                      "type": "file",
+                      "uuid": "c5ae8d31-8368-47e4-b623-5369d75dcab4",
+                      "src": "///wsl.localhost/Ubuntu/home/agolaurluik/roadhousestrings/backend/postman/Json_Files/bassGuitarIMG.png"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "http://localhost:8080/api/products",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "products"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Create Product (Classical)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "product",
+                      "type": "file",
+                      "uuid": "6ebd6a46-5023-493d-8df0-214ae72bcbdb",
+                      "src": "///wsl.localhost/Ubuntu/home/agolaurluik/roadhousestrings/backend/postman/Json_Files/classicalGuitar.json"
+                    },
+                    {
+                      "key": "image",
+                      "type": "file",
+                      "uuid": "5bce8106-4549-4af9-8245-9db6e2569328",
+                      "src": "///wsl.localhost/Ubuntu/home/agolaurluik/roadhousestrings/backend/postman/Json_Files/classicalGuitarIMG.png"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "http://localhost:8080/api/products",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "products"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Create Product (BULK NEW)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\r\n  {\r\n    \"name\": \"Aurora Strat\",\r\n    \"description\": \"Premium electric guitar with classic Stratocaster design. Triple single-coil pickups deliver versatile tones from bright cleans to warm leads.\",\r\n    \"price\": 749.99,\r\n    \"salePrice\": 599.99,\r\n    \"stockQuantity\": 20,\r\n    \"brandId\": 1,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=1200&q=80\",\r\n    \"weight\": 3.4,\r\n    \"dimensions\": \"100x34x10\"\r\n  },\r\n  {\r\n    \"name\": \"Blackstone Custom\",\r\n    \"description\": \"High-end custom electric guitar with premium tonewoods. Ideal for professional studio and stage use with exceptional sustain.\",\r\n    \"price\": 1299.99,\r\n    \"salePrice\": 1099.99,\r\n    \"stockQuantity\": 12,\r\n    \"brandId\": 2,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1564186763535-ebb21ef5277f?w=1200&q=80\",\r\n    \"weight\": 4.1,\r\n    \"dimensions\": \"99x33x9\"\r\n  },\r\n  {\r\n    \"name\": \"Ironwave RG\",\r\n    \"description\": \"Shredder-friendly electric guitar with thin profile neck. Perfect for fast playing and modern rock techniques.\",\r\n    \"price\": 699.99,\r\n    \"salePrice\": 549.99,\r\n    \"stockQuantity\": 18,\r\n    \"brandId\": 3,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1500929613122-e9a3d2bd4fe0?w=1200&q=80\",\r\n    \"weight\": 3.2,\r\n    \"dimensions\": \"101x34x9\"\r\n  },\r\n  {\r\n    \"name\": \"Solstice SE\",\r\n    \"description\": \"Solid-body electric guitar with semi-hollow design. Great for jazz, blues, and alternative rock with warm resonance.\",\r\n    \"price\": 899.99,\r\n    \"salePrice\": 749.99,\r\n    \"stockQuantity\": 15,\r\n    \"brandId\": 4,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1502088113235-efb2f8ef8d94?w=1200&q=80\",\r\n    \"weight\": 3.6,\r\n    \"dimensions\": \"100x35x10\"\r\n  },\r\n  {\r\n    \"name\": \"Shadow Eclipse\",\r\n    \"description\": \"Premium dark-finished electric guitar with active electronics. Powerful pickups designed for heavy and alternative genres.\",\r\n    \"price\": 999.99,\r\n    \"salePrice\": 849.99,\r\n    \"stockQuantity\": 10,\r\n    \"brandId\": 5,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1511379938547-c1f69b13d835?w=1200&q=80\",\r\n    \"weight\": 3.8,\r\n    \"dimensions\": \"102x34x9\"\r\n  },\r\n  {\r\n    \"name\": \"Razor King V\",\r\n    \"description\": \"Iconic angular electric guitar for metal and hard rock. Aggressive aesthetic meets powerful tone with high-output pickups.\",\r\n    \"price\": 849.99,\r\n    \"salePrice\": 699.99,\r\n    \"stockQuantity\": 14,\r\n    \"brandId\": 6,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=1200&q=80\",\r\n    \"weight\": 3.5,\r\n    \"dimensions\": \"103x36x9\"\r\n  },\r\n  {\r\n    \"name\": \"Hellfire Elite\",\r\n    \"description\": \"Aggressive offset electric guitar with boutique hardware. Delivers cutting, punchy tones perfect for rock and progressive music.\",\r\n    \"price\": 899.99,\r\n    \"salePrice\": 749.99,\r\n    \"stockQuantity\": 11,\r\n    \"brandId\": 7,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=1200&q=80\",\r\n    \"weight\": 3.9,\r\n    \"dimensions\": \"101x35x10\"\r\n  },\r\n  {\r\n    \"name\": \"Bullet Nova\",\r\n    \"description\": \"Budget-friendly electric guitar for beginners. Solid construction and reliable pickups make it perfect for learning and practice.\",\r\n    \"price\": 349.99,\r\n    \"salePrice\": 279.99,\r\n    \"stockQuantity\": 30,\r\n    \"brandId\": 17,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1200&q=80\",\r\n    \"weight\": 3.3,\r\n    \"dimensions\": \"100x34x10\"\r\n  },\r\n  {\r\n    \"name\": \"Axis Horizon\",\r\n    \"description\": \"Premium modern electric guitar with innovative design. Perfect for session musicians and professional educators.\",\r\n    \"price\": 1199.99,\r\n    \"salePrice\": 999.99,\r\n    \"stockQuantity\": 9,\r\n    \"brandId\": 15,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1499364238894-7f519b4431d0?w=1200&q=80\",\r\n    \"weight\": 3.7,\r\n    \"dimensions\": \"100x35x9\"\r\n  },\r\n  {\r\n    \"name\": \"Revstar Pulse\",\r\n    \"description\": \"Versatile electric guitar perfect for all genres. Offers classic styling with modern electronics and excellent playability.\",\r\n    \"price\": 649.99,\r\n    \"salePrice\": 499.99,\r\n    \"stockQuantity\": 22,\r\n    \"brandId\": 10,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=1200&q=80\",\r\n    \"weight\": 3.5,\r\n    \"dimensions\": \"100x34x10\"\r\n  },\r\n\r\n  {\r\n    \"name\": \"Silver Creek 214\",\r\n    \"description\": \"Premium steel-string acoustic with bright, balanced tone. Solid spruce top and excellent projection for professional use.\",\r\n    \"price\": 899.99,\r\n    \"salePrice\": 749.99,\r\n    \"stockQuantity\": 16,\r\n    \"brandId\": 8,\r\n    \"categoryId\": 2,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=1200&q=80\",\r\n    \"weight\": 2.3,\r\n    \"dimensions\": \"104x40x12\"\r\n  },\r\n  {\r\n    \"name\": \"Heritage D-Oak\",\r\n    \"description\": \"Artisan-crafted acoustic guitar with mahogany sides and back. Warm, resonant tone ideal for fingerstyle and professional recording.\",\r\n    \"price\": 1099.99,\r\n    \"salePrice\": 899.99,\r\n    \"stockQuantity\": 10,\r\n    \"brandId\": 9,\r\n    \"categoryId\": 2,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1502167414165-0c6dbed3e614?w=1200&q=80\",\r\n    \"weight\": 2.4,\r\n    \"dimensions\": \"105x41x12\"\r\n  },\r\n  {\r\n    \"name\": \"Westwood M40\",\r\n    \"description\": \"Mid-range dreadnought acoustic with powerful bass response. Durable construction perfect for daily practice and gigging.\",\r\n    \"price\": 799.99,\r\n    \"salePrice\": 649.99,\r\n    \"stockQuantity\": 14,\r\n    \"brandId\": 11,\r\n    \"categoryId\": 2,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=1200&q=80\",\r\n    \"weight\": 2.5,\r\n    \"dimensions\": \"104x40x12\"\r\n  },\r\n  {\r\n    \"name\": \"Cedar Ridge Pro\",\r\n    \"description\": \"Professional steel-string acoustic with cedar top. Excellent sustain and warm overtones for studio and stage performances.\",\r\n    \"price\": 699.99,\r\n    \"salePrice\": 549.99,\r\n    \"stockQuantity\": 18,\r\n    \"brandId\": 12,\r\n    \"categoryId\": 2,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1564186763535-ebb21ef5277f?w=1200&q=80\",\r\n    \"weight\": 2.4,\r\n    \"dimensions\": \"103x40x11\"\r\n  },\r\n  {\r\n    \"name\": \"FG Sunburst\",\r\n    \"description\": \"Iconic acoustic guitar with classic sunburst finish. Reliable workhorse trusted by musicians worldwide for over 50 years.\",\r\n    \"price\": 599.99,\r\n    \"salePrice\": 499.99,\r\n    \"stockQuantity\": 20,\r\n    \"brandId\": 10,\r\n    \"categoryId\": 2,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1511379938547-c1f69b13d835?w=1200&q=80\",\r\n    \"weight\": 2.3,\r\n    \"dimensions\": \"104x41x12\"\r\n  },\r\n  {\r\n    \"name\": \"Artwood Prairie\",\r\n    \"description\": \"Budget-friendly steel-string acoustic perfect for beginners. Good sound quality and comfortable playability at affordable price.\",\r\n    \"price\": 549.99,\r\n    \"salePrice\": 449.99,\r\n    \"stockQuantity\": 21,\r\n    \"brandId\": 3,\r\n    \"categoryId\": 2,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=1200&q=80\",\r\n    \"weight\": 2.2,\r\n    \"dimensions\": \"103x40x11\"\r\n  },\r\n  {\r\n    \"name\": \"Redondo Coast\",\r\n    \"description\": \"Grand concert acoustic with balanced tone and excellent clarity. Perfect for recording sessions and professional performances.\",\r\n    \"price\": 649.99,\r\n    \"salePrice\": 549.99,\r\n    \"stockQuantity\": 19,\r\n    \"brandId\": 1,\r\n    \"categoryId\": 2,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1200&q=80\",\r\n    \"weight\": 2.4,\r\n    \"dimensions\": \"104x41x12\"\r\n  },\r\n  {\r\n    \"name\": \"Humming Trail\",\r\n    \"description\": \"Premium acoustic guitar with triple-braced soundboard. Rich, deep tones with exceptional sustain for discerning players.\",\r\n    \"price\": 999.99,\r\n    \"salePrice\": 799.99,\r\n    \"stockQuantity\": 8,\r\n    \"brandId\": 2,\r\n    \"categoryId\": 2,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1499364238894-7f519b4431d0?w=1200&q=80\",\r\n    \"weight\": 2.6,\r\n    \"dimensions\": \"105x42x12\"\r\n  },\r\n\r\n  {\r\n    \"name\": \"Iberia C7 Elegante\",\r\n    \"description\": \"Professional nylon-string classical guitar with Spanish heritage. Warm, mellow tone perfect for classical and flamenco music.\",\r\n    \"price\": 799.99,\r\n    \"salePrice\": 649.99,\r\n    \"stockQuantity\": 13,\r\n    \"brandId\": 13,\r\n    \"categoryId\": 3,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=1200&q=80\",\r\n    \"weight\": 2.1,\r\n    \"dimensions\": \"102x37x10\"\r\n  },\r\n  {\r\n    \"name\": \"Granada Maestro\",\r\n    \"description\": \"Master-crafted classical guitar for professional performers. Hand-selected woods and precision construction deliver superior tone.\",\r\n    \"price\": 1199.99,\r\n    \"salePrice\": 999.99,\r\n    \"stockQuantity\": 7,\r\n    \"brandId\": 14,\r\n    \"categoryId\": 3,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1502167414165-0c6dbed3e614?w=1200&q=80\",\r\n    \"weight\": 2.2,\r\n    \"dimensions\": \"103x38x10\"\r\n  },\r\n  {\r\n    \"name\": \"CG Flamenco\",\r\n    \"description\": \"Specialized flamenco guitar with percussive attack. Ideal for authentic flamenco playing with authentic Spanish craftsmanship.\",\r\n    \"price\": 649.99,\r\n    \"salePrice\": 549.99,\r\n    \"stockQuantity\": 17,\r\n    \"brandId\": 10,\r\n    \"categoryId\": 3,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=1200&q=80\",\r\n    \"weight\": 2.0,\r\n    \"dimensions\": \"101x37x10\"\r\n  },\r\n  {\r\n    \"name\": \"Fusion Arena\",\r\n    \"description\": \"Modern classical guitar bridging traditional and contemporary styles. Perfect for fusion and experimental classical music.\",\r\n    \"price\": 699.99,\r\n    \"salePrice\": 569.99,\r\n    \"stockQuantity\": 15,\r\n    \"brandId\": 13,\r\n    \"categoryId\": 3,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1564186763535-ebb21ef5277f?w=1200&q=80\",\r\n    \"weight\": 2.1,\r\n    \"dimensions\": \"102x38x10\"\r\n  },\r\n  {\r\n    \"name\": \"Estudio Blanca\",\r\n    \"description\": \"Entry-level classical guitar with excellent playability. Great for students beginning their classical guitar journey.\",\r\n    \"price\": 599.99,\r\n    \"salePrice\": 479.99,\r\n    \"stockQuantity\": 18,\r\n    \"brandId\": 14,\r\n    \"categoryId\": 3,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1511379938547-c1f69b13d835?w=1200&q=80\",\r\n    \"weight\": 2.0,\r\n    \"dimensions\": \"101x37x10\"\r\n  },\r\n  {\r\n    \"name\": \"Classic Rose\",\r\n    \"description\": \"Beautiful classical guitar with rosewood back and sides. Delivers resonant, crystalline tones loved by professional musicians.\",\r\n    \"price\": 749.99,\r\n    \"salePrice\": 619.99,\r\n    \"stockQuantity\": 12,\r\n    \"brandId\": 12,\r\n    \"categoryId\": 3,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=1200&q=80\",\r\n    \"weight\": 2.1,\r\n    \"dimensions\": \"102x38x10\"\r\n  },\r\n\r\n  {\r\n    \"name\": \"Stingray Nova\",\r\n    \"description\": \"Premium solid-body bass with active electronics. Powerful presence and deep lows perfect for modern bass playing styles.\",\r\n    \"price\": 1399.99,\r\n    \"salePrice\": 1199.99,\r\n    \"stockQuantity\": 9,\r\n    \"brandId\": 15,\r\n    \"categoryId\": 4,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=1200&q=80\",\r\n    \"weight\": 4.4,\r\n    \"dimensions\": \"114x35x10\"\r\n  },\r\n  {\r\n    \"name\": \"Corvette Dark Ash\",\r\n    \"description\": \"High-end boutique bass with dark ash finish. Exceptional build quality and hardware for demanding professional use.\",\r\n    \"price\": 1499.99,\r\n    \"salePrice\": 1299.99,\r\n    \"stockQuantity\": 6,\r\n    \"brandId\": 16,\r\n    \"categoryId\": 4,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1502167414165-0c6dbed3e614?w=1200&q=80\",\r\n    \"weight\": 4.6,\r\n    \"dimensions\": \"115x36x10\"\r\n  },\r\n  {\r\n    \"name\": \"Precision Atlas\",\r\n    \"description\": \"Iconic precision-style bass with incredible versatility. Trusted by session and touring musicians for decades.\",\r\n    \"price\": 899.99,\r\n    \"salePrice\": 749.99,\r\n    \"stockQuantity\": 14,\r\n    \"brandId\": 1,\r\n    \"categoryId\": 4,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=1200&q=80\",\r\n    \"weight\": 4.2,\r\n    \"dimensions\": \"113x35x10\"\r\n  },\r\n  {\r\n    \"name\": \"Soundgear Flux\",\r\n    \"description\": \"Modern bass with ergonomic body design and smooth playability. Perfect for funk, pop, and contemporary bass styles.\",\r\n    \"price\": 799.99,\r\n    \"salePrice\": 649.99,\r\n    \"stockQuantity\": 16,\r\n    \"brandId\": 3,\r\n    \"categoryId\": 4,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1564186763535-ebb21ef5277f?w=1200&q=80\",\r\n    \"weight\": 4.0,\r\n    \"dimensions\": \"112x34x10\"\r\n  },\r\n  {\r\n    \"name\": \"Stiletto Phantom\",\r\n    \"description\": \"Aggressive offset bass with distinctive tone. Ideal for metal, progressive, and experimental bass techniques.\",\r\n    \"price\": 849.99,\r\n    \"salePrice\": 699.99,\r\n    \"stockQuantity\": 13,\r\n    \"brandId\": 7,\r\n    \"categoryId\": 4,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1511379938547-c1f69b13d835?w=1200&q=80\",\r\n    \"weight\": 4.3,\r\n    \"dimensions\": \"114x35x10\"\r\n  },\r\n  {\r\n    \"name\": \"Surveyor Deep Tone\",\r\n    \"description\": \"Professional bass with rich, deep tone and exceptional clarity. Built for studio recording and live performance excellence.\",\r\n    \"price\": 999.99,\r\n    \"salePrice\": 799.99,\r\n    \"stockQuantity\": 11,\r\n    \"brandId\": 5,\r\n    \"categoryId\": 4,\r\n    \"imageUrl\": \"https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=1200&q=80\",\r\n    \"weight\": 4.5,\r\n    \"dimensions\": \"115x36x10\"\r\n  }\r\n]\r\n",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:8080/api/products/bulk",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "products",
+                    "bulk"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Create Product (BULK)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\r\n  {\r\n    \"name\": \"Aurora Strat\",\r\n    \"description\": \"Electric guitar\",\r\n    \"price\": 749.99,\r\n    \"salePrice\": 500.00,\r\n    \"stockQuantity\": 20,\r\n    \"brandId\": 1,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"{{ElectricImgUrl}}\",\r\n    \"weight\": 3.4,\r\n    \"dimensions\": \"100x34x10\"\r\n  },\r\n  {\r\n    \"name\": \"Blackstone Custom\",\r\n    \"description\": \"Electric guitar\",\r\n    \"price\": 1299.99,\r\n    \"stockQuantity\": 12,\r\n    \"brandId\": 2,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"{{ElectricImgUrl}}\",\r\n    \"weight\": 4.1,\r\n    \"dimensions\": \"99x33x9\"\r\n  },\r\n  {\r\n    \"name\": \"Ironwave RG\",\r\n    \"description\": \"Electric guitar\",\r\n    \"price\": 699.99,\r\n    \"stockQuantity\": 18,\r\n    \"brandId\": 3,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"{{ElectricImgUrl}}\",\r\n    \"weight\": 3.2,\r\n    \"dimensions\": \"101x34x9\"\r\n  },\r\n  {\r\n    \"name\": \"Solstice SE\",\r\n    \"description\": \"Electric guitar\",\r\n    \"price\": 899.99,\r\n    \"stockQuantity\": 15,\r\n    \"brandId\": 4,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"{{ElectricImgUrl}}\",\r\n    \"weight\": 3.6,\r\n    \"dimensions\": \"100x35x10\"\r\n  },\r\n  {\r\n    \"name\": \"Shadow Eclipse\",\r\n    \"description\": \"Electric guitar\",\r\n    \"price\": 999.99,\r\n    \"stockQuantity\": 10,\r\n    \"brandId\": 5,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"{{ElectricImgUrl}}\",\r\n    \"weight\": 3.8,\r\n    \"dimensions\": \"102x34x9\"\r\n  },\r\n  {\r\n    \"name\": \"Razor King V\",\r\n    \"description\": \"Electric guitar\",\r\n    \"price\": 849.99,\r\n    \"stockQuantity\": 14,\r\n    \"brandId\": 6,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"{{ElectricImgUrl}}\",\r\n    \"weight\": 3.5,\r\n    \"dimensions\": \"103x36x9\"\r\n  },\r\n  {\r\n    \"name\": \"Hellfire Elite\",\r\n    \"description\": \"Electric guitar\",\r\n    \"price\": 899.99,\r\n    \"stockQuantity\": 11,\r\n    \"brandId\": 7,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"{{ElectricImgUrl}}\",\r\n    \"weight\": 3.9,\r\n    \"dimensions\": \"101x35x10\"\r\n  },\r\n  {\r\n    \"name\": \"Bullet Nova\",\r\n    \"description\": \"Electric guitar\",\r\n    \"price\": 349.99,\r\n    \"stockQuantity\": 30,\r\n    \"brandId\": 17,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"{{ElectricImgUrl}}\",\r\n    \"weight\": 3.3,\r\n    \"dimensions\": \"100x34x10\"\r\n  },\r\n  {\r\n    \"name\": \"Axis Horizon\",\r\n    \"description\": \"Electric guitar\",\r\n    \"price\": 1199.99,\r\n    \"stockQuantity\": 9,\r\n    \"brandId\": 15,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"{{ElectricImgUrl}}\",\r\n    \"weight\": 3.7,\r\n    \"dimensions\": \"100x35x9\"\r\n  },\r\n  {\r\n    \"name\": \"Revstar Pulse\",\r\n    \"description\": \"Electric guitar\",\r\n    \"price\": 649.99,\r\n    \"stockQuantity\": 22,\r\n    \"brandId\": 10,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"{{ElectricImgUrl}}\",\r\n    \"weight\": 3.5,\r\n    \"dimensions\": \"100x34x10\"\r\n  },\r\n\r\n  {\r\n    \"name\": \"Silver Creek 214\",\r\n    \"description\": \"Steel-string acoustic guitar\",\r\n    \"price\": 899.99,\r\n    \"stockQuantity\": 16,\r\n    \"brandId\": 8,\r\n    \"categoryId\": 2,\r\n    \"imageUrl\": \"{{AcousticImgUrl}}\",\r\n    \"weight\": 2.3,\r\n    \"dimensions\": \"104x40x12\"\r\n  },\r\n  {\r\n    \"name\": \"Heritage D-Oak\",\r\n    \"description\": \"Steel-string acoustic guitar\",\r\n    \"price\": 1099.99,\r\n    \"stockQuantity\": 10,\r\n    \"brandId\": 9,\r\n    \"categoryId\": 2,\r\n    \"imageUrl\": \"{{AcousticImgUrl}}\",\r\n    \"weight\": 2.4,\r\n    \"dimensions\": \"105x41x12\"\r\n  },\r\n  {\r\n    \"name\": \"Westwood M40\",\r\n    \"description\": \"Steel-string acoustic guitar\",\r\n    \"price\": 799.99,\r\n    \"stockQuantity\": 14,\r\n    \"brandId\": 11,\r\n    \"categoryId\": 2,\r\n    \"imageUrl\": \"{{AcousticImgUrl}}\",\r\n    \"weight\": 2.5,\r\n    \"dimensions\": \"104x40x12\"\r\n  },\r\n  {\r\n    \"name\": \"Cedar Ridge Pro\",\r\n    \"description\": \"Steel-string acoustic guitar\",\r\n    \"price\": 699.99,\r\n    \"stockQuantity\": 18,\r\n    \"brandId\": 12,\r\n    \"categoryId\": 2,\r\n    \"imageUrl\": \"{{AcousticImgUrl}}\",\r\n    \"weight\": 2.4,\r\n    \"dimensions\": \"103x40x11\"\r\n  },\r\n  {\r\n    \"name\": \"FG Sunburst\",\r\n    \"description\": \"Steel-string acoustic guitar\",\r\n    \"price\": 599.99,\r\n    \"stockQuantity\": 20,\r\n    \"brandId\": 10,\r\n    \"categoryId\": 2,\r\n    \"imageUrl\": \"{{AcousticImgUrl}}\",\r\n    \"weight\": 2.3,\r\n    \"dimensions\": \"104x41x12\"\r\n  },\r\n  {\r\n    \"name\": \"Artwood Prairie\",\r\n    \"description\": \"Steel-string acoustic guitar\",\r\n    \"price\": 549.99,\r\n    \"stockQuantity\": 21,\r\n    \"brandId\": 3,\r\n    \"categoryId\": 2,\r\n    \"imageUrl\": \"{{AcousticImgUrl}}\",\r\n    \"weight\": 2.2,\r\n    \"dimensions\": \"103x40x11\"\r\n  },\r\n  {\r\n    \"name\": \"Redondo Coast\",\r\n    \"description\": \"Steel-string acoustic guitar\",\r\n    \"price\": 649.99,\r\n    \"stockQuantity\": 19,\r\n    \"brandId\": 1,\r\n    \"categoryId\": 2,\r\n    \"imageUrl\": \"{{AcousticImgUrl}}\",\r\n    \"weight\": 2.4,\r\n    \"dimensions\": \"104x41x12\"\r\n  },\r\n  {\r\n    \"name\": \"Humming Trail\",\r\n    \"description\": \"Steel-string acoustic guitar\",\r\n    \"price\": 999.99,\r\n    \"stockQuantity\": 8,\r\n    \"brandId\": 2,\r\n    \"categoryId\": 2,\r\n    \"imageUrl\": \"{{AcousticImgUrl}}\",\r\n    \"weight\": 2.6,\r\n    \"dimensions\": \"105x42x12\"\r\n  },\r\n\r\n  {\r\n    \"name\": \"Iberia C7 Elegante\",\r\n    \"description\": \"Nylon-string classical guitar\",\r\n    \"price\": 799.99,\r\n    \"stockQuantity\": 13,\r\n    \"brandId\": 13,\r\n    \"categoryId\": 3,\r\n    \"imageUrl\": \"{{ClassicalImgUrl}}\",\r\n    \"weight\": 2.1,\r\n    \"dimensions\": \"102x37x10\"\r\n  },\r\n  {\r\n    \"name\": \"Granada Maestro\",\r\n    \"description\": \"Nylon-string classical guitar\",\r\n    \"price\": 1199.99,\r\n    \"stockQuantity\": 7,\r\n    \"brandId\": 14,\r\n    \"categoryId\": 3,\r\n    \"imageUrl\": \"{{ClassicalImgUrl}}\",\r\n    \"weight\": 2.2,\r\n    \"dimensions\": \"103x38x10\"\r\n  },\r\n  {\r\n    \"name\": \"CG Flamenco\",\r\n    \"description\": \"Nylon-string classical guitar\",\r\n    \"price\": 649.99,\r\n    \"stockQuantity\": 17,\r\n    \"brandId\": 10,\r\n    \"categoryId\": 3,\r\n    \"imageUrl\": \"{{ClassicalImgUrl}}\",\r\n    \"weight\": 2.0,\r\n    \"dimensions\": \"101x37x10\"\r\n  },\r\n  {\r\n    \"name\": \"Fusion Arena\",\r\n    \"description\": \"Nylon-string classical guitar\",\r\n    \"price\": 699.99,\r\n    \"stockQuantity\": 15,\r\n    \"brandId\": 13,\r\n    \"categoryId\": 3,\r\n    \"imageUrl\": \"{{ClassicalImgUrl}}\",\r\n    \"weight\": 2.1,\r\n    \"dimensions\": \"102x38x10\"\r\n  },\r\n  {\r\n    \"name\": \"Estudio Blanca\",\r\n    \"description\": \"Nylon-string classical guitar\",\r\n    \"price\": 599.99,\r\n    \"stockQuantity\": 18,\r\n    \"brandId\": 14,\r\n    \"categoryId\": 3,\r\n    \"imageUrl\": \"{{ClassicalImgUrl}}\",\r\n    \"weight\": 2.0,\r\n    \"dimensions\": \"101x37x10\"\r\n  },\r\n  {\r\n    \"name\": \"Classic Rose\",\r\n    \"description\": \"Nylon-string classical guitar\",\r\n    \"price\": 749.99,\r\n    \"stockQuantity\": 12,\r\n    \"brandId\": 12,\r\n    \"categoryId\": 3,\r\n    \"imageUrl\": \"{{ClassicalImgUrl}}\",\r\n    \"weight\": 2.1,\r\n    \"dimensions\": \"102x38x10\"\r\n  },\r\n\r\n  {\r\n    \"name\": \"Stingray Nova\",\r\n    \"description\": \"Bass guitar\",\r\n    \"price\": 1399.99,\r\n    \"stockQuantity\": 9,\r\n    \"brandId\": 15,\r\n    \"categoryId\": 4,\r\n    \"imageUrl\": \"{{BassImgUrl}}\",\r\n    \"weight\": 4.4,\r\n    \"dimensions\": \"114x35x10\"\r\n  },\r\n  {\r\n    \"name\": \"Corvette Dark Ash\",\r\n    \"description\": \"Bass guitar\",\r\n    \"price\": 1499.99,\r\n    \"stockQuantity\": 6,\r\n    \"brandId\": 16,\r\n    \"categoryId\": 4,\r\n    \"imageUrl\": \"{{BassImgUrl}}\",\r\n    \"weight\": 4.6,\r\n    \"dimensions\": \"115x36x10\"\r\n  },\r\n  {\r\n    \"name\": \"Precision Atlas\",\r\n    \"description\": \"Bass guitar\",\r\n    \"price\": 899.99,\r\n    \"stockQuantity\": 14,\r\n    \"brandId\": 1,\r\n    \"categoryId\": 4,\r\n    \"imageUrl\": \"{{BassImgUrl}}\",\r\n    \"weight\": 4.2,\r\n    \"dimensions\": \"113x35x10\"\r\n  },\r\n  {\r\n    \"name\": \"Soundgear Flux\",\r\n    \"description\": \"Bass guitar\",\r\n    \"price\": 799.99,\r\n    \"stockQuantity\": 16,\r\n    \"brandId\": 3,\r\n    \"categoryId\": 4,\r\n    \"imageUrl\": \"{{BassImgUrl}}\",\r\n    \"weight\": 4.0,\r\n    \"dimensions\": \"112x34x10\"\r\n  },\r\n  {\r\n    \"name\": \"Stiletto Phantom\",\r\n    \"description\": \"Bass guitar\",\r\n    \"price\": 849.99,\r\n    \"stockQuantity\": 13,\r\n    \"brandId\": 7,\r\n    \"categoryId\": 4,\r\n    \"imageUrl\": \"{{BassImgUrl}}\",\r\n    \"weight\": 4.3,\r\n    \"dimensions\": \"114x35x10\"\r\n  },\r\n  {\r\n    \"name\": \"Surveyor Deep Tone\",\r\n    \"description\": \"Bass guitar\",\r\n    \"price\": 999.99,\r\n    \"stockQuantity\": 11,\r\n    \"brandId\": 5,\r\n    \"categoryId\": 4,\r\n    \"imageUrl\": \"{{BassImgUrl}}\",\r\n    \"weight\": 4.5,\r\n    \"dimensions\": \"115x36x10\"\r\n  }\r\n]\r\n",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:8080/api/products/bulk",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "products",
+                    "bulk"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Create Product (single)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "  {\r\n    \"name\": \"Aurora Strat\",\r\n    \"description\": \"Electric guitar\",\r\n    \"price\": 749.99,\r\n    \"salePrice\": 500.00,\r\n    \"stockQuantity\": 20,\r\n    \"brandId\": 1,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"{{ElectricImgUrl}}\",\r\n    \"weight\": 3.4,\r\n    \"dimensions\": \"100x34x10\"\r\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:8080/api/products",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "products"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "REVIEW PRODUCT",
+          "item": [
+            {
+              "name": "Get user",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": ""
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get product for review",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": ""
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Post a review",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"userId\": 1,\r\n  \"rating\": 5,\r\n  \"comment\": \"Great product!\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:8080/api/products/{productId}/reviews",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "products",
+                    "{productId}",
+                    "reviews"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get all reviews",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": ""
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "CART PRODUCT",
+          "item": [
+            {
+              "name": "GUEST",
+              "item": [
+                {
+                  "name": "Create Cart",
+                  "request": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "formdata",
+                      "formdata": [
+                        {
+                          "key": "product",
+                          "type": "file",
+                          "uuid": "8ef04cf2-8d0a-4b7f-a489-99d6e4e9bbfa",
+                          "src": "///wsl.localhost/Ubuntu/home/agolaurluik/roadhousestrings/backend/postman/Json_Files/electricGuitar.json"
+                        },
+                        {
+                          "key": "image",
+                          "type": "file",
+                          "uuid": "c850c570-3515-4666-ab39-21dc1ea239a0",
+                          "src": "///wsl.localhost/Ubuntu/home/agolaurluik/roadhousestrings/backend/postman/Json_Files/electricGuitarIMG2.png"
+                        }
+                      ]
+                    },
+                    "url": {
+                      "raw": "http://localhost:8080/api/cart/guest",
+                      "protocol": "http",
+                      "host": [
+                        "localhost"
+                      ],
+                      "port": "8080",
+                      "path": [
+                        "api",
+                        "cart",
+                        "guest"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Get Cart",
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "http://localhost:8080/api/cart/guest/{{GuestToken}}",
+                      "protocol": "http",
+                      "host": [
+                        "localhost"
+                      ],
+                      "port": "8080",
+                      "path": [
+                        "api",
+                        "cart",
+                        "guest",
+                        "{{GuestToken}}"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Add Item to Cart",
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "X-Guest-Token",
+                        "value": "{{GuestToken}}",
+                        "type": "text"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\r\n  \"productId\": 10,\r\n  \"quantity\": 2\r\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "http://localhost:8080/api/cart/guest/items",
+                      "protocol": "http",
+                      "host": [
+                        "localhost"
+                      ],
+                      "port": "8080",
+                      "path": [
+                        "api",
+                        "cart",
+                        "guest",
+                        "items"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Update Item Quantity",
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "X-Guest-Token",
+                        "value": "{{GuestToken}}",
+                        "type": "text"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\r\n  \"productId\": {{GuestCartItem}},\r\n  \"quantity\": 3\r\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "http://localhost:8080/api/cart/guest/items",
+                      "protocol": "http",
+                      "host": [
+                        "localhost"
+                      ],
+                      "port": "8080",
+                      "path": [
+                        "api",
+                        "cart",
+                        "guest",
+                        "items"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Remove Item from Cart",
+                  "request": {
+                    "method": "DELETE",
+                    "header": [],
+                    "body": {
+                      "mode": "formdata",
+                      "formdata": [
+                        {
+                          "key": "product",
+                          "type": "file",
+                          "uuid": "8ef04cf2-8d0a-4b7f-a489-99d6e4e9bbfa",
+                          "src": "///wsl.localhost/Ubuntu/home/agolaurluik/roadhousestrings/backend/postman/Json_Files/electricGuitar.json"
+                        },
+                        {
+                          "key": "image",
+                          "type": "file",
+                          "uuid": "c850c570-3515-4666-ab39-21dc1ea239a0",
+                          "src": "///wsl.localhost/Ubuntu/home/agolaurluik/roadhousestrings/backend/postman/Json_Files/electricGuitarIMG2.png"
+                        }
+                      ]
+                    },
+                    "url": {
+                      "raw": "http://localhost:8080/api/cart/{cartId}/items/{productId}",
+                      "protocol": "http",
+                      "host": [
+                        "localhost"
+                      ],
+                      "port": "8080",
+                      "path": [
+                        "api",
+                        "cart",
+                        "{cartId}",
+                        "items",
+                        "{productId}"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Clear Cart",
+                  "request": {
+                    "method": "DELETE",
+                    "header": [],
+                    "url": {
+                      "raw": "http://localhost:8080/api/cart/{cartId}",
+                      "protocol": "http",
+                      "host": [
+                        "localhost"
+                      ],
+                      "port": "8080",
+                      "path": [
+                        "api",
+                        "cart",
+                        "{cartId}"
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ]
+            },
+            {
+              "name": "USER Copy",
+              "item": [
+                {
+                  "name": "Get User for Cart",
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": ""
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Create Cart",
+                  "protocolProfileBehavior": {
+                    "disableBodyPruning": true
+                  },
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "body": {
+                      "mode": "formdata",
+                      "formdata": [
+                        {
+                          "key": "product",
+                          "type": "file",
+                          "uuid": "8ef04cf2-8d0a-4b7f-a489-99d6e4e9bbfa",
+                          "src": "///wsl.localhost/Ubuntu/home/agolaurluik/roadhousestrings/backend/postman/Json_Files/electricGuitar.json"
+                        },
+                        {
+                          "key": "image",
+                          "type": "file",
+                          "uuid": "c850c570-3515-4666-ab39-21dc1ea239a0",
+                          "src": "///wsl.localhost/Ubuntu/home/agolaurluik/roadhousestrings/backend/postman/Json_Files/electricGuitarIMG2.png"
+                        }
+                      ]
+                    },
+                    "url": {
+                      "raw": "/api/cart/me/items",
+                      "path": [
+                        "api",
+                        "cart",
+                        "me",
+                        "items"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Add Item to Cart",
+                  "request": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\r\n  \"cartId\": 2,\r\n  \"productId\": 10,\r\n  \"quantity\": 1\r\n}"
+                    },
+                    "url": {
+                      "raw": "http://localhost:8080/api/cart/items",
+                      "protocol": "http",
+                      "host": [
+                        "localhost"
+                      ],
+                      "port": "8080",
+                      "path": [
+                        "api",
+                        "cart",
+                        "items"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Update Item Quantity",
+                  "request": {
+                    "method": "PUT",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\r\n  \"cartId\": 2,\r\n  \"productId\": 10,\r\n  \"quantity\": 4\r\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "http://localhost:8080/api/cart/items",
+                      "protocol": "http",
+                      "host": [
+                        "localhost"
+                      ],
+                      "port": "8080",
+                      "path": [
+                        "api",
+                        "cart",
+                        "items"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Remove Item from Cart",
+                  "request": {
+                    "method": "DELETE",
+                    "header": [],
+                    "body": {
+                      "mode": "formdata",
+                      "formdata": [
+                        {
+                          "key": "product",
+                          "type": "file",
+                          "uuid": "8ef04cf2-8d0a-4b7f-a489-99d6e4e9bbfa",
+                          "src": "///wsl.localhost/Ubuntu/home/agolaurluik/roadhousestrings/backend/postman/Json_Files/electricGuitar.json"
+                        },
+                        {
+                          "key": "image",
+                          "type": "file",
+                          "uuid": "c850c570-3515-4666-ab39-21dc1ea239a0",
+                          "src": "///wsl.localhost/Ubuntu/home/agolaurluik/roadhousestrings/backend/postman/Json_Files/electricGuitarIMG2.png"
+                        }
+                      ]
+                    },
+                    "url": {
+                      "raw": "http://localhost:8080/api/cart/me/items/{productId}",
+                      "protocol": "http",
+                      "host": [
+                        "localhost"
+                      ],
+                      "port": "8080",
+                      "path": [
+                        "api",
+                        "cart",
+                        "me",
+                        "items",
+                        "{productId}"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Clear Cart",
+                  "request": {
+                    "method": "DELETE",
+                    "header": [],
+                    "url": {
+                      "raw": "http://localhost:8080/api/cart/{cartId}",
+                      "protocol": "http",
+                      "host": [
+                        "localhost"
+                      ],
+                      "port": "8080",
+                      "path": [
+                        "api",
+                        "cart",
+                        "{cartId}"
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Get Product",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/products/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "products",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Premium Acoustic Guitar\",\r\n    \"description\": \"Updated description\",\r\n    \"price\": 349.99,\r\n    \"stockQuantity\": 40,\r\n    \"brandId\": 1,\r\n    \"categoryId\": 1,\r\n    \"imageUrl\": \"http://example.com/updated.jpg\",\r\n    \"weight\": 2.5,\r\n    \"dimensions\": \"100x30x10\"\r\n  }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/products/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "products",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Product",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/products/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "products",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "CATEGORY REQUESTS",
+      "item": [
+        {
+          "name": "Create cat BULK",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/categories/bulk",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "categories",
+                "bulk"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Category",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "BRAND REQUESTS",
+      "item": [
+        {
+          "name": "Create Brand BULK",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "[\r\n  { \"name\": \"Fender\",   \"category\": \"Electric\" },\r\n  { \"name\": \"Gibson\",   \"category\": \"Electric\" },\r\n  { \"name\": \"Ibanez\",   \"category\": \"Electric\" },\r\n  { \"name\": \"PRS\",      \"category\": \"Electric\" },\r\n  { \"name\": \"ESP\",      \"category\": \"Electric\" },\r\n  { \"name\": \"Jackson\",  \"category\": \"Electric\" },\r\n  { \"name\": \"Schecter\", \"category\": \"Electric\" },\r\n\r\n  { \"name\": \"Taylor\",   \"category\": \"Acoustic\" },\r\n  { \"name\": \"Martin\",   \"category\": \"Acoustic\" },\r\n  { \"name\": \"Yamaha\",   \"category\": \"Acoustic\" },\r\n  { \"name\": \"Guild\",    \"category\": \"Acoustic\" },\r\n  { \"name\": \"Takamine\", \"category\": \"Acoustic\" },\r\n\r\n  { \"name\": \"Cordoba\",  \"category\": \"Classical\" },\r\n  { \"name\": \"Yamaha\",   \"category\": \"Classical\" },\r\n  { \"name\": \"Alhambra\", \"category\": \"Classical\" },\r\n\r\n  { \"name\": \"Fender\",    \"category\": \"Bass\" },\r\n  { \"name\": \"Music Man\", \"category\": \"Bass\" },\r\n  { \"name\": \"Ibanez\",    \"category\": \"Bass\" },\r\n  { \"name\": \"Warwick\",   \"category\": \"Bass\" },\r\n  { \"name\": \"Squier\",    \"category\": \"Bass\" }\r\n]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/brands/bulk",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "brands",
+                "bulk"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Brand",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/brands/",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "brands",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Brand",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Brand",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Brand",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "New Request",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/auth/2fa/disable",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "auth",
+            "2fa",
+            "disable"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "refreshTokenOld",
+      "value": ""
+    },
+    {
+      "key": "refreshTokenNew",
+      "value": ""
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    }
+  ]
+}

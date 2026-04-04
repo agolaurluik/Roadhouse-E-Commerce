@@ -1,0 +1,134 @@
+.featured-products {
+    padding: 2rem 0 3rem;
+}
+
+.featured-products__title {
+    font-size: clamp(1.25rem, 3vw, 1.75rem);
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.featured-products__carousel {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.featured-products__arrow {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 50%;
+    border: 1px solid #333;
+    background: #1a1a1a;
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, opacity 0.2s;
+    overflow: visible;
+    padding: 0;
+}
+
+.featured-products__arrow svg {
+    display: block;
+    width: 28px;
+    height: 28px;
+}
+
+.featured-products__arrow:hover:not(:disabled) {
+    background: #262626;
+    border-color: var(--clr-secondary-borders, #555);
+}
+
+.featured-products__arrow:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.featured-products__track-wrapper {
+    flex: 1;
+    overflow: hidden;
+}
+
+.featured-products__track {
+    display: flex;
+    transition: transform 0.4s ease;
+}
+
+.featured-products__slide {
+    flex: 0 0 calc(100% / 3);
+    padding: 0 0.5rem;
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    .featured-products__slide {
+        flex: 0 0 50%;
+    }
+}
+
+@media (max-width: 480px) {
+    .featured-products__slide {
+        flex: 0 0 100%;
+    }
+}
+
+/* Dot indicators */
+.featured-products__dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+}
+
+.featured-products__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid #555;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.featured-products__dot:hover {
+    border-color: #999;
+}
+
+.featured-products__dot--active {
+    background: var(--clr-secondary, #c9a96e);
+    border-color: var(--clr-secondary, #c9a96e);
+}
+
+.featured-products__loading {
+    text-align: center;
+    color: #999;
+    padding: 3rem 0;
+    font-size: 1rem;
+}
+
+/* Responsive: 2 cards on tablet */
+@media (max-width: 900px) {
+    .featured-products__slide {
+        flex: 0 0 50%;
+    }
+}
+
+/* Responsive: 1 card on mobile */
+@media (max-width: 600px) {
+    .featured-products__slide {
+        flex: 0 0 100%;
+    }
+
+    .featured-products__arrow {
+        width: 36px;
+        height: 36px;
+    }
+}

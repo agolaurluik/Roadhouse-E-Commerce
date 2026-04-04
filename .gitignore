@@ -1,0 +1,27 @@
+node_modules/
+frontend/node_modules/
+backend/node_modules/
+.env
+certs/
+*.p12
+*.key
+*.crt
+*.pem
+backend/logs/load-tests/
+
+# Local runtime/download artifacts
+jmeter/jmeter-*/
+backend/logs/
+jmeter.log
+stripe.deb
+
+# Keep backend uploads out of git by default, with explicit seed-image exceptions
+backend/uploads/*
+!backend/uploads/Capo.png
+!backend/uploads/Electric.png
+!backend/uploads/Classical.png
+!backend/uploads/Bass.png
+!backend/uploads/Acoustic.png
+
+# Workspace-local VS Code preferences
+.vscode/settings.json

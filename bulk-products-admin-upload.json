@@ -1,0 +1,512 @@
+[
+  {
+    "name": "Fender Aurora A301 Natural Dreadnought 6-String",
+    "description": "Acoustic dreadnought with warm projection and stage ready pickup",
+    "price": 329.99,
+    "stockQuantity": 18,
+    "brandId": 1,
+    "categoryId": 1,
+    "image": "Acoustic.png",
+    "salePrice": 299.99,
+    "weight": 2.4,
+    "dimensions": "104x40x12 cm",
+    "specs": {
+      "type": "Acoustic",
+      "body": "Dreadnought",
+      "top": "SolidSpruce",
+      "pickup": "PiezoEQ",
+      "finish": "Gloss",
+      "strings": 6
+    }
+  },
+  {
+    "name": "Yamaha Sonata A302 Black Grand Auditorium 6-String",
+    "description": "Grand auditorium acoustic built for balanced rhythm and fingerstyle",
+    "price": 359.99,
+    "stockQuantity": 14,
+    "brandId": 3,
+    "categoryId": 1,
+    "image": "Acoustic.png",
+    "salePrice": null,
+    "weight": 2.4,
+    "dimensions": "104x40x12 cm",
+    "specs": {
+      "type": "Acoustic",
+      "body": "GrandAuditorium",
+      "top": "SolidCedar",
+      "pickup": "PiezoEQ",
+      "finish": "Satin",
+      "strings": 6
+    }
+  },
+  {
+    "name": "Martin Roadhouse A303 Sunburst Concert 6-String",
+    "description": "Concert acoustic with focused mids and smooth satin neck feel",
+    "price": 419.99,
+    "stockQuantity": 11,
+    "brandId": 5,
+    "categoryId": 1,
+    "image": "Acoustic.png",
+    "salePrice": 389.99,
+    "weight": 2.4,
+    "dimensions": "104x40x12 cm",
+    "specs": {
+      "type": "Acoustic",
+      "body": "Concert",
+      "top": "SitkaSpruce",
+      "pickup": "PassiveAcoustic",
+      "finish": "Satin",
+      "strings": 6
+    }
+  },
+  {
+    "name": "Cort Heritage A304 Walnut Brown Parlor 6-String",
+    "description": "Compact parlor acoustic designed for couch practice and recording",
+    "price": 289.99,
+    "stockQuantity": 20,
+    "brandId": 7,
+    "categoryId": 1,
+    "image": "Acoustic.png",
+    "salePrice": null,
+    "weight": 2.4,
+    "dimensions": "104x40x12 cm",
+    "specs": {
+      "type": "Acoustic",
+      "body": "Parlor",
+      "top": "SpruceandMahogany",
+      "pickup": "PiezoEQ",
+      "finish": "OpenPore",
+      "strings": 6
+    }
+  },
+  {
+    "name": "Squier Studio A305 Vintage Amber Dreadnought 12-String",
+    "description": "Twelve string acoustic with shimmering chorus style resonance",
+    "price": 379.99,
+    "stockQuantity": 9,
+    "brandId": 8,
+    "categoryId": 1,
+    "image": "Acoustic.png",
+    "salePrice": 349.99,
+    "weight": 2.5,
+    "dimensions": "104x40x12 cm",
+    "specs": {
+      "type": "Acoustic",
+      "body": "Dreadnought",
+      "top": "SolidSpruce",
+      "pickup": "PiezoEQ",
+      "finish": "Gloss",
+      "strings": 12
+    }
+  },
+  {
+    "name": "Ibanez Pulse B401 Black Precision 4-String",
+    "description": "Precision style bass with punchy lows for modern groove sessions",
+    "price": 449.99,
+    "stockQuantity": 16,
+    "brandId": 4,
+    "categoryId": 2,
+    "image": "Bass.png",
+    "salePrice": 419.99,
+    "weight": 4.2,
+    "dimensions": "118x36x8 cm",
+    "specs": {
+      "type": "Bass",
+      "body": "Precision",
+      "wood": "AlderBody",
+      "pickups": "SplitCoil",
+      "bridge": "HighMass",
+      "strings": 4,
+      "scale": 34
+    }
+  },
+  {
+    "name": "Fender Groove B402 Midnight Blue Jazz 4-String",
+    "description": "Jazz profile bass with fast neck and articulate note definition",
+    "price": 499.99,
+    "stockQuantity": 12,
+    "brandId": 1,
+    "categoryId": 2,
+    "image": "Bass.png",
+    "salePrice": null,
+    "weight": 4.2,
+    "dimensions": "118x36x8 cm",
+    "specs": {
+      "type": "Bass",
+      "body": "Jazz",
+      "wood": "AshBody",
+      "pickups": "PJSet",
+      "bridge": "HighMass",
+      "strings": 4,
+      "scale": 34
+    }
+  },
+  {
+    "name": "ESP Lowline B403 Arctic White Modern 5-String",
+    "description": "Five string bass tuned for extended range and tight low end",
+    "price": 579.99,
+    "stockQuantity": 8,
+    "brandId": 10,
+    "categoryId": 2,
+    "image": "Bass.png",
+    "salePrice": 549.99,
+    "weight": 4.3,
+    "dimensions": "118x36x8 cm",
+    "specs": {
+      "type": "Bass",
+      "body": "Modern",
+      "wood": "MahoganyBody",
+      "pickups": "DualSoapbar",
+      "bridge": "HighMass",
+      "strings": 5,
+      "scale": 34
+    }
+  },
+  {
+    "name": "Gibson Rift B404 Sunburst PJ 4-String",
+    "description": "PJ configured bass built for studio work and live flexibility",
+    "price": 539.99,
+    "stockQuantity": 10,
+    "brandId": 2,
+    "categoryId": 2,
+    "image": "Bass.png",
+    "salePrice": null,
+    "weight": 4.2,
+    "dimensions": "118x36x8 cm",
+    "specs": {
+      "type": "Bass",
+      "body": "PJ",
+      "wood": "AlderBody",
+      "pickups": "PJSet",
+      "bridge": "HighMass",
+      "strings": 4,
+      "scale": 34
+    }
+  },
+  {
+    "name": "Jackson Atlas B405 Silver Mist Precision 4-String",
+    "description": "Stage bass with clear attack and dependable tuning stability",
+    "price": 469.99,
+    "stockQuantity": 15,
+    "brandId": 9,
+    "categoryId": 2,
+    "image": "Bass.png",
+    "salePrice": 439.99,
+    "weight": 4.2,
+    "dimensions": "118x36x8 cm",
+    "specs": {
+      "type": "Bass",
+      "body": "Precision",
+      "wood": "AlderBody",
+      "pickups": "SplitCoil",
+      "bridge": "HighMass",
+      "strings": 4,
+      "scale": 34
+    }
+  },
+  {
+    "name": "Yamaha Natura C501 Natural Traditional Nylon 6-String",
+    "description": "Traditional classical guitar with mellow voice and easy action",
+    "price": 309.99,
+    "stockQuantity": 17,
+    "brandId": 3,
+    "categoryId": 3,
+    "image": "Classical.png",
+    "salePrice": 279.99,
+    "weight": 2.1,
+    "dimensions": "102x38x11 cm",
+    "specs": {
+      "type": "Classical",
+      "body": "Traditional",
+      "top": "SolidCedar",
+      "pickups": "NylonAcoustic",
+      "finish": "NaturalMatte",
+      "strings": 6
+    }
+  },
+  {
+    "name": "Epiphone Segovia C502 Gloss Concert Nylon 6-String",
+    "description": "Concert nylon model suited for students and recital practice",
+    "price": 289.99,
+    "stockQuantity": 19,
+    "brandId": 6,
+    "categoryId": 3,
+    "image": "Classical.png",
+    "salePrice": null,
+    "weight": 2.1,
+    "dimensions": "102x38x11 cm",
+    "specs": {
+      "type": "Classical",
+      "body": "Concert",
+      "top": "SolidSpruce",
+      "pickups": "NylonAcoustic",
+      "finish": "Gloss",
+      "strings": 6
+    }
+  },
+  {
+    "name": "Ibanez Luna C503 Black Flamenco Nylon 6-String",
+    "description": "Flamenco oriented nylon guitar with snappy response and bright tone",
+    "price": 339.99,
+    "stockQuantity": 13,
+    "brandId": 4,
+    "categoryId": 3,
+    "image": "Classical.png",
+    "salePrice": 309.99,
+    "weight": 2.1,
+    "dimensions": "102x38x11 cm",
+    "specs": {
+      "type": "Classical",
+      "body": "Flamenco",
+      "top": "CedarandRosewood",
+      "pickups": "NylonwithPiezo",
+      "finish": "Satin",
+      "strings": 6
+    }
+  },
+  {
+    "name": "Cort Palma C504 Natural Cutaway Nylon 6-String",
+    "description": "Cutaway classical built for upper fret access and amplified sets",
+    "price": 369.99,
+    "stockQuantity": 10,
+    "brandId": 7,
+    "categoryId": 3,
+    "image": "Classical.png",
+    "salePrice": null,
+    "weight": 2.2,
+    "dimensions": "102x38x11 cm",
+    "specs": {
+      "type": "Classical",
+      "body": "Cutaway",
+      "top": "SolidSpruce",
+      "pickups": "NylonwithPiezo",
+      "finish": "Gloss",
+      "strings": 6
+    }
+  },
+  {
+    "name": "Martin Aria C505 Vintage Amber Traditional Nylon 6-String",
+    "description": "Warm nylon guitar with rich sustain for solo repertoire",
+    "price": 429.99,
+    "stockQuantity": 7,
+    "brandId": 5,
+    "categoryId": 3,
+    "image": "Classical.png",
+    "salePrice": 399.99,
+    "weight": 2.1,
+    "dimensions": "102x38x11 cm",
+    "specs": {
+      "type": "Classical",
+      "body": "Traditional",
+      "top": "SolidCedar",
+      "pickups": "NylonAcoustic",
+      "finish": "Satin",
+      "strings": 6
+    }
+  },
+  {
+    "name": "Fender Volt E601 Candy Apple Red Strat 6-String",
+    "description": "Versatile electric with glassy cleans and dynamic tremolo response",
+    "price": 549.99,
+    "stockQuantity": 14,
+    "brandId": 1,
+    "categoryId": 4,
+    "image": "Electric.png",
+    "salePrice": 499.99,
+    "weight": 3.5,
+    "dimensions": "100x34x6 cm",
+    "specs": {
+      "type": "Electric",
+      "body": "Strat",
+      "wood": "AlderBody",
+      "pickups": "SSS",
+      "bridge": "2PointTremolo",
+      "strings": 6,
+      "scale": 25.5
+    }
+  },
+  {
+    "name": "Gibson Riot E602 Black Single Cut 6-String",
+    "description": "Single cut electric voiced for thick rock rhythm and lead sustain",
+    "price": 799.99,
+    "stockQuantity": 6,
+    "brandId": 2,
+    "categoryId": 4,
+    "image": "Electric.png",
+    "salePrice": 749.99,
+    "weight": 3.7,
+    "dimensions": "100x34x6 cm",
+    "specs": {
+      "type": "Electric",
+      "body": "SingleCut",
+      "wood": "MahoganyBody",
+      "pickups": "HH",
+      "bridge": "TuneOMatic",
+      "strings": 6,
+      "scale": 24.75
+    }
+  },
+  {
+    "name": "Yamaha Nova E603 Arctic White Offset 6-String",
+    "description": "Offset electric with balanced output and comfortable contours",
+    "price": 629.99,
+    "stockQuantity": 11,
+    "brandId": 3,
+    "categoryId": 4,
+    "image": "Electric.png",
+    "salePrice": null,
+    "weight": 3.4,
+    "dimensions": "100x34x6 cm",
+    "specs": {
+      "type": "Electric",
+      "body": "Offset",
+      "wood": "BasswoodBody",
+      "pickups": "HSS",
+      "bridge": "2PointTremolo",
+      "strings": 6,
+      "scale": 25.5
+    }
+  },
+  {
+    "name": "Jackson Apex E604 Emerald Green Superstrat 7-String",
+    "description": "High gain superstrat designed for precision riffs and fast solos",
+    "price": 899.99,
+    "stockQuantity": 5,
+    "brandId": 9,
+    "categoryId": 4,
+    "image": "Electric.png",
+    "salePrice": 849.99,
+    "weight": 3.6,
+    "dimensions": "100x34x6 cm",
+    "specs": {
+      "type": "Electric",
+      "body": "Superstrat",
+      "wood": "BasswoodBody",
+      "pickups": "HH",
+      "bridge": "2PointTremolo",
+      "strings": 7,
+      "scale": 25.5
+    }
+  },
+  {
+    "name": "ESP Velocity E605 Silver Mist Tele 6-String",
+    "description": "Tele inspired electric with punchy attack and modern playability",
+    "price": 699.99,
+    "stockQuantity": 9,
+    "brandId": 10,
+    "categoryId": 4,
+    "image": "Electric.png",
+    "salePrice": 669.99,
+    "weight": 3.5,
+    "dimensions": "100x34x6 cm",
+    "specs": {
+      "type": "Electric",
+      "body": "Tele",
+      "wood": "AlderBody",
+      "pickups": "P90x2",
+      "bridge": "Hardtail",
+      "strings": 6,
+      "scale": 25.5
+    }
+  },
+  {
+    "name": "Fender Quick Change C01 Black Aluminum Alloy",
+    "description": "Trigger capo with balanced tension for quick song changes",
+    "price": 24.99,
+    "stockQuantity": 34,
+    "brandId": 1,
+    "categoryId": 5,
+    "image": "Capo.png",
+    "salePrice": 21.99,
+    "weight": 0.09,
+    "dimensions": "9x4x1.5 cm",
+    "specs": {
+      "type": "Capo",
+      "style": "Trigger",
+      "material": "AluminumAlloy",
+      "compatibility": "6StringAcoustic",
+      "tension": "Balanced",
+      "quickRelease": true
+    }
+  },
+  {
+    "name": "Gibson Studio Grip C02 Silver Zinc Alloy",
+    "description": "Low profile capo with smooth clamp action for electric players",
+    "price": 22.99,
+    "stockQuantity": 28,
+    "brandId": 2,
+    "categoryId": 5,
+    "image": "Capo.png",
+    "salePrice": null,
+    "weight": 0.09,
+    "dimensions": "9x4x1.5 cm",
+    "specs": {
+      "type": "Capo",
+      "style": "Trigger",
+      "material": "ZincAlloy",
+      "compatibility": "6StringElectric",
+      "tension": "Soft",
+      "quickRelease": true
+    }
+  },
+  {
+    "name": "Yamaha Performance Clamp C03 Gold Carbon Composite",
+    "description": "Lightweight capo built for fast repositioning during live sets",
+    "price": 27.99,
+    "stockQuantity": 22,
+    "brandId": 3,
+    "categoryId": 5,
+    "image": "Capo.png",
+    "salePrice": 24.99,
+    "weight": 0.08,
+    "dimensions": "9x4x1.5 cm",
+    "specs": {
+      "type": "Capo",
+      "style": "Trigger",
+      "material": "CarbonComposite",
+      "compatibility": "12StringAcoustic",
+      "tension": "Balanced",
+      "quickRelease": true
+    }
+  },
+  {
+    "name": "Ibanez Pro Trigger C04 Ruby Red Aluminum Alloy",
+    "description": "Durable spring capo with firm grip and silicone fret padding",
+    "price": 25.99,
+    "stockQuantity": 30,
+    "brandId": 4,
+    "categoryId": 5,
+    "image": "Capo.png",
+    "salePrice": null,
+    "weight": 0.09,
+    "dimensions": "9x4x1.5 cm",
+    "specs": {
+      "type": "Capo",
+      "style": "Trigger",
+      "material": "AluminumAlloy",
+      "compatibility": "6StringAcoustic",
+      "tension": "High",
+      "quickRelease": true
+    }
+  },
+  {
+    "name": "Martin Tour Lock C05 Graphite Zinc Alloy",
+    "description": "Tour grade capo designed for stable pressure and clean intonation",
+    "price": 29.99,
+    "stockQuantity": 18,
+    "brandId": 5,
+    "categoryId": 5,
+    "image": "Capo.png",
+    "salePrice": 26.99,
+    "weight": 0.1,
+    "dimensions": "9x4x1.5 cm",
+    "specs": {
+      "type": "Capo",
+      "style": "Trigger",
+      "material": "ZincAlloy",
+      "compatibility": "6StringElectric",
+      "tension": "High",
+      "quickRelease": true
+    }
+  }
+]

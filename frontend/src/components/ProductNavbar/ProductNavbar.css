@@ -1,0 +1,76 @@
+.product-navbar {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  max-width: 20vw;
+  min-height: 50vh;
+
+  background-color: pink;
+}
+
+.radioContainer {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  background-color: #f8f8f8;
+  border-radius: 0px;
+  padding: 0.125rem 1rem;
+  cursor: pointer;
+  position: relative;
+  user-select: none;
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Hide the native radio */
+.radioContainer input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Custom checkmark */
+.checkmark {
+  height: 18px;
+  width: 18px;
+  border-radius: 50%;
+  border: 2px solid #999;
+  margin-right: 10px;
+  display: inline-block;
+  transition: all 0.2s ease;
+}
+
+/* Change background on hover */
+.radioContainer:hover {
+  background-color: #f0f0f0;
+}
+
+/* Checked state */
+.radioContainer input:checked ~ .checkmark {
+  background-color: #007bff;
+  border-color: #007bff;
+}
+
+/* Inner dot effect */
+.checkmark::after {
+  content: "";
+  position: absolute;
+  display: none;
+}
+
+.radioContainer input:checked ~ .checkmark::after {
+  display: block;
+}
+
+.checkmark::after {
+  top: 5px;
+  left: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: white;
+  position: absolute;
+}

@@ -1,0 +1,119 @@
+/* Not Found Page Styles */
+.not-found-container {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  background-color: #000;
+  color: #fff;
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.not-found-content {
+  text-align: center;
+  max-width: 700px;
+  padding: 5rem 2rem;
+}
+
+.not-found-title {
+  font-size: 10rem;
+  font-weight: 900;
+  background: var(--clr-secondary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin: 0;
+  line-height: 1;
+  margin-bottom: 1rem;
+}
+
+.not-found-subtitle {
+  font-size: 2.5rem;
+  color: #fff;
+  margin: 1rem 0;
+  font-weight: 700;
+}
+
+.not-found-message {
+  font-size: 1.125rem;
+  color: #a3a3a3;
+  margin: 1.5rem 0 3rem;
+  line-height: 1.8;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.not-found-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.not-found-actions .btn-primary,
+.not-found-actions .btn-secondary {
+  padding: 1rem 2.5rem;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  display: inline-block;
+  border: 2px solid transparent;
+}
+
+.not-found-actions .btn-primary {
+  background: var(--clr-secondary);
+  color: #fff;
+  border-color: var(--clr-secondary-borders);
+}
+
+.not-found-actions .btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(234, 115, 23, 0.4);
+  border-color: var(--clr-text-amber);
+}
+
+.not-found-actions .btn-secondary {
+  background-color: #171717;
+  color: #fff;
+  border: 2px solid #262626;
+}
+
+.not-found-actions .btn-secondary:hover {
+  background-color: #262626;
+  border-color: var(--clr-secondary-borders);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+  .not-found-title {
+    font-size: 6rem;
+  }
+
+  .not-found-subtitle {
+    font-size: 2rem;
+  }
+
+  .not-found-message {
+    font-size: 1rem;
+  }
+
+  .not-found-content {
+    padding: 3rem 1.5rem;
+  }
+
+  .not-found-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .not-found-actions .btn-primary,
+  .not-found-actions .btn-secondary {
+    width: 100%;
+  }
+}

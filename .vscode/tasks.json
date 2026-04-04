@@ -1,0 +1,161 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start RabbitMQ (Local)",
+      "type": "shell",
+      "command": "sudo service rabbitmq-server start",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "isBackground": false,
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "new",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "Start MailPit (Local)",
+      "type": "shell",
+      "command": "mailpit",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "new",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "Start Backend",
+      "type": "shell",
+      "command": "./mvnw spring-boot:run",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "new",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "Start Frontend",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": {
+        "cwd": "${workspaceFolder}/frontend"
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "new",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "Generate Local TLS Cert",
+      "type": "shell",
+      "command": "./scripts/generate-local-tls.sh",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "isBackground": false,
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "new",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "Start Backend (TLS)",
+      "type": "shell",
+      "command": "./mvnw spring-boot:run -Dspring-boot.run.profiles=local-tls",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "new",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "Start Frontend (TLS)",
+      "type": "shell",
+      "command": "VITE_DEV_TLS=true VITE_PROXY_TARGET=https://localhost:8443 npm run dev",
+      "options": {
+        "cwd": "${workspaceFolder}/frontend"
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "new",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "Run Load Test (Backend HTTP)",
+      "type": "shell",
+      "command": "./scripts/load-test/run-load-test-no-ratelimit.sh",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "isBackground": false,
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "new",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "Run Load Test (Backend TLS)",
+      "type": "shell",
+      "command": "node ./scripts/load-test/run-load-test.mjs --base-url https://localhost:8443 --insecure",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "isBackground": false,
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "new",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "Start All (Local)",
+      "dependsOn": [
+        "Start RabbitMQ (Local)",
+        "Start MailPit (Local)",
+        "Start Backend",
+        "Start Frontend"
+      ],
+      "dependsOrder": "parallel"
+    },
+    {
+      "label": "Start All (Local TLS)",
+      "dependsOn": [
+        "Start RabbitMQ (Local)",
+        "Start MailPit (Local)",
+        "Generate Local TLS Cert",
+        "Start Backend (TLS)",
+        "Start Frontend (TLS)"
+      ],
+      "dependsOrder": "sequence"
+    }
+  ]
+}

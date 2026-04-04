@@ -1,0 +1,153 @@
+@import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap');
+
+
+/* css reset */
+/* 1. Use a more-intuitive box-sizing model */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* 2. Remove default margin */
+* {
+  margin: 0;
+}
+
+/* 3. Enable keyword animations */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    interpolate-size: allow-keywords;
+    /* Prevent scrollbar from disappearing, which causes layout shift */
+    overflow-y: scroll;
+  }
+}
+
+body {
+  /* 4. Add accessible line-height */
+  line-height: 1.5;
+  /* 5. Improve text rendering */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 6. Improve media defaults */
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* 7. Inherit fonts for form controls */
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+/* 8. Avoid text overflows */
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: break-word;
+}
+
+/* 9. Improve line wrapping */
+p {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  text-wrap: balance;
+}
+
+/* 10. Root stacking context */
+#root,
+#__next {
+  isolation: isolate;
+  width: 100%;
+}
+
+:root {
+  /* ===== PRIMARY COLORS ===== */
+  --clr-primary: hsl(0, 0%, 0%);
+  --clr-primary-light: #171717;
+  
+  /* ===== AMBER/WARM GRADIENT ===== */
+  --clr-secondary: linear-gradient(
+    3deg,
+    hsl(38, 85%, 48%) 12%,   /* bright amber */
+    hsl(32, 80%, 42%) 52%,   /* burnt amber */
+    hsl(26, 75%, 32%) 94%    /* deep brown-orange */
+  );
+
+  /* Borders & outlines */
+  --clr-secondary-borders: hsla(34, 80%, 40%, 0.75);
+
+  /* ===== TEXT COLORS ===== */
+  --clr-text-amber: hsl(36, 90%, 45%);
+  --clr-text: hsl(0, 0%, 93%);
+  --clr-text-dark: hsl(0, 0%, 6%);
+  --clr-text-dim: hsl(40, 15%, 83%);
+  --clr-text-hover: hsl(36, 90%, 45%);
+  --clr-text-gray: #a3a3a3;
+  --clr-text-gray-light: #d4d4d4;
+  --clr-text-placeholder: #525252;
+  
+  /* ===== BORDERS ===== */
+  --clr-border: hsl(0, 0%, 93%);
+  --clr-border-dark: #404040;
+  --clr-border-dark-lighter: #262626;
+  
+  /* ===== BACKGROUNDS ===== */
+  --clr-bg-dark: #0a0a0a;
+  --clr-bg-dropdown: #2d2d2d;
+  --clr-bg-hover: #383838;
+  --clr-bg-scrollbar: #595959;
+  
+  /* ===== STATUS COLORS ===== */
+  --clr-error: #ef4444;
+  --clr-error-light: #fca5a5;
+  --clr-error-bg: rgba(239, 68, 68, 0.1);
+  --clr-error-bg-medium: rgba(239, 68, 68, 0.2);
+  
+  --clr-success-light: #bbf7d0;
+  --clr-success-bg: rgba(21, 128, 61, 0.18);
+  
+  /* ===== TYPOGRAPHY ===== */
+  --font: "Lato", sans-serif;
+  --font-weight-100: 100;
+  --font-weight-300: 300;
+  --font-weight-400: 400;
+  --font-weight-700: 700;
+}
+
+/* Base layout */
+html {
+  height: 100%;
+  width: 100vw;
+  font-family: var(--font);
+}
+
+body {
+  background-color: var(--clr-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100%;
+  min-width: 100vw;
+  overflow-x: hidden;
+}
+

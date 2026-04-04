@@ -1,0 +1,174 @@
+:root {
+  --confirm-bg: #000;
+  --confirm-ink: #fff;
+  --confirm-accent: #c64b2a;
+  --confirm-panel: #171717;
+  --confirm-border: #262626;
+  --confirm-muted: #a3a3a3;
+}
+
+.confirmation-container {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.5rem 2.5rem;
+  background-color: var(--confirm-bg);
+  color: var(--confirm-ink);
+}
+
+.confirmation-card {
+  max-width: 640px;
+  width: 100%;
+  background: var(--confirm-panel);
+  border-radius: 20px;
+  padding: 28px;
+  border: 1px solid var(--confirm-border);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+  color: var(--confirm-ink);
+}
+
+.confirmation-card h1 {
+  font-family: "Playfair Display", serif;
+  margin-bottom: 8px;
+}
+
+.confirmation-number {
+  font-weight: 700;
+  color: var(--confirm-accent);
+}
+
+.confirmation-section {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--confirm-border);
+}
+
+.confirmation-item {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.confirmation-total {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 1.1rem;
+}
+
+.confirmation-card p {
+  color: var(--confirm-muted);
+}
+
+/* Order Status Tracker */
+.order-tracker {
+  margin-top: 20px;
+  padding: 18px 12px;
+  border-top: 1px dashed var(--confirm-border);
+}
+
+.order-tracker-steps {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.order-tracker-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  text-align: center;
+  position: relative;
+}
+
+.order-tracker-indicator {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: center;
+  margin-bottom: 10px;
+  position: relative;
+}
+
+.order-tracker-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  z-index: 1;
+  background: var(--confirm-border);
+  color: var(--confirm-muted);
+  border: 2px solid var(--confirm-border);
+  transition: all 0.3s ease;
+}
+
+.order-tracker-step.completed .order-tracker-circle {
+  background: var(--confirm-accent);
+  border-color: var(--confirm-accent);
+  color: #fff;
+}
+
+.order-tracker-step.active .order-tracker-circle {
+  background: var(--confirm-accent);
+  border-color: var(--confirm-accent);
+  color: #fff;
+  box-shadow: 0 0 0 4px rgba(198, 75, 42, 0.25);
+}
+
+.order-tracker-line {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + 20px);
+  width: calc(100% - 40px);
+  height: 3px;
+  background: var(--confirm-border);
+  transform: translateY(-50%);
+  transition: background 0.3s ease;
+}
+
+.order-tracker-line.completed {
+  background: var(--confirm-accent);
+}
+
+.order-tracker-label {
+  font-size: 0.75rem;
+  color: var(--confirm-muted);
+  line-height: 1.3;
+  max-width: 130px;
+  transition: color 0.3s ease;
+}
+
+.order-tracker-step.completed .order-tracker-label,
+.order-tracker-step.active .order-tracker-label {
+  color: var(--confirm-ink);
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .order-tracker-label {
+    font-size: 0.65rem;
+    max-width: 90px;
+  }
+
+  .order-tracker-circle {
+    width: 26px;
+    height: 26px;
+    font-size: 0.65rem;
+  }
+
+  .order-tracker-line {
+    left: calc(50% + 16px);
+    width: calc(100% - 32px);
+  }
+}
