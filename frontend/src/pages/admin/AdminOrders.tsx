@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  createDeliveryOption,
+  deleteDeliveryOption,
   listAllOrders,
   listDeliveryOptions,
   listRefunds,
@@ -49,6 +51,14 @@ export function AdminOrders() {
   // Other state
   const [refunds, setRefunds] = useState<AdminRefund[]>([]);
   const [deliveryOptions, setDeliveryOptions] = useState<DeliveryOption[]>([]);
+  const [deliveryDrafts, setDeliveryDrafts] = useState<Record<string, DeliveryOption>>({});
+  const [newDeliveryOption, setNewDeliveryOption] = useState<DeliveryOption>({
+    id: '',
+    name: '',
+    eta: '',
+    price: 0,
+    currency: 'EUR',
+  });
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
@@ -130,6 +140,14 @@ export function AdminOrders() {
   useEffect(() => {
     void loadSupportingData();
   }, []);
+
+  useEffect(() => {
+    const nextDrafts: Record<string, DeliveryOption> = {};
+    for (const option of deliveryOptions) {
+      nextDrafts[option.id] = { ...option };
+    }
+    setDeliveryDrafts(nextDrafts);
+  }, [deliveryOptions]);
 
   const changeOrderStatus = async (orderId: number, status: string, order?: AdminOrder) => {
     if (status === 'REFUNDED') {
@@ -265,6 +283,59 @@ export function AdminOrders() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save delivery option');
     }
+  };
+
+  const createDelivery = async () => {
+    setError('');
+    setMessage('');
+
+    const payload: DeliveryOption = {
+      id: newDeliveryOption.id.trim(),
+      name: newDeliveryOption.name.trim(),
+      eta: newDeliveryOption.eta.trim(),
+      price: Number(newDeliveryOption.price),
+      currency: (newDeliveryOption.currency || 'EUR').trim().toUpperCase(),
+    };
+
+    if (!payload.id || !payload.name || !payload.eta) {
+      setError('ID, name and ETA are required for a delivery option.');
+      return;
+    }
+    if (Number.isNaN(payload.price) || payload.price < 0) {
+      setError('Price must be a non-negative number.');
+      return;
+    }
+
+    try {
+      await createDeliveryOption(payload);
+      setMessage('Delivery option created.');
+      setNewDeliveryOption({ id: '', name: '', eta: '', price: 0, currency: 'EUR' });
+      await loadSupportingData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create delivery option');
+    }
+  };
+
+  const removeDelivery = async (id: string) => {
+    setError('');
+    setMessage('');
+    try {
+      await deleteDeliveryOption(id);
+      setMessage('Delivery option removed.');
+      await loadSupportingData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to remove delivery option');
+    }
+  };
+
+  const formatDeliveryPrice = (price: number, currency: string) => {
+    const safePrice = Number(price);
+    const normalizedCurrency = (currency || 'EUR').toUpperCase();
+    const amount = Number.isFinite(safePrice) ? safePrice.toFixed(2) : '0.00';
+    if (normalizedCurrency === 'EUR') {
+      return `${amount}€`;
+    }
+    return `${amount} ${normalizedCurrency}`;
   };
 
   const handleColumnSort = (field: string) => {
@@ -538,6 +609,42 @@ export function AdminOrders() {
       {/* Delivery Options section */}
       <section className="admin-card">
         <h2>Delivery Options</h2>
+        <div className="admin-delivery-create">
+          <input
+            type="text"
+            value={newDeliveryOption.id}
+            onChange={(event) => setNewDeliveryOption((prev) => ({ ...prev, id: event.target.value }))}
+            placeholder="ID (e.g. itella-parcelbox)"
+          />
+          <input
+            type="text"
+            value={newDeliveryOption.name}
+            onChange={(event) => setNewDeliveryOption((prev) => ({ ...prev, name: event.target.value }))}
+            placeholder="Name"
+          />
+          <input
+            type="text"
+            value={newDeliveryOption.eta}
+            onChange={(event) => setNewDeliveryOption((prev) => ({ ...prev, eta: event.target.value }))}
+            placeholder="ETA"
+          />
+          <input
+            type="number"
+            step="0.01"
+            min="0"
+            value={newDeliveryOption.price}
+            onChange={(event) => setNewDeliveryOption((prev) => ({ ...prev, price: Number(event.target.value) }))}
+            placeholder="Price"
+          />
+          <input
+            type="text"
+            maxLength={8}
+            value={newDeliveryOption.currency}
+            onChange={(event) => setNewDeliveryOption((prev) => ({ ...prev, currency: event.target.value }))}
+            placeholder="Currency"
+          />
+          <button onClick={() => void createDelivery()}>Add Delivery Option</button>
+        </div>
         <div className="admin-table-wrapper">
           <table className="admin-table mobile-stack">
             <thead>
@@ -546,6 +653,7 @@ export function AdminOrders() {
                 <th>Name</th>
                 <th>ETA</th>
                 <th>Price</th>
+                <th>Currency</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -553,27 +661,97 @@ export function AdminOrders() {
               {deliveryOptions.map((option) => (
                 <tr key={option.id}>
                   <td data-label="ID">{option.id}</td>
-                  <td data-label="Name">{option.name}</td>
-                  <td data-label="ETA">{option.eta}</td>
-                  <td data-label="Price">{option.price}</td>
+                  <td data-label="Name">
+                    <input
+                      type="text"
+                      value={deliveryDrafts[option.id]?.name ?? option.name}
+                      onChange={(event) =>
+                        setDeliveryDrafts((prev) => ({
+                          ...prev,
+                          [option.id]: {
+                            ...(prev[option.id] ?? option),
+                            name: event.target.value,
+                          },
+                        }))
+                      }
+                    />
+                  </td>
+                  <td data-label="ETA">
+                    <input
+                      type="text"
+                      value={deliveryDrafts[option.id]?.eta ?? option.eta}
+                      onChange={(event) =>
+                        setDeliveryDrafts((prev) => ({
+                          ...prev,
+                          [option.id]: {
+                            ...(prev[option.id] ?? option),
+                            eta: event.target.value,
+                          },
+                        }))
+                      }
+                    />
+                  </td>
+                  <td data-label="Price">
+                    <div className="admin-delivery-price-cell">
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={deliveryDrafts[option.id]?.price ?? option.price}
+                        onChange={(event) =>
+                          setDeliveryDrafts((prev) => ({
+                            ...prev,
+                            [option.id]: {
+                              ...(prev[option.id] ?? option),
+                              price: Number(event.target.value),
+                            },
+                          }))
+                        }
+                      />
+                      <span>{formatDeliveryPrice(deliveryDrafts[option.id]?.price ?? option.price, deliveryDrafts[option.id]?.currency ?? option.currency)}</span>
+                    </div>
+                  </td>
+                  <td data-label="Currency">
+                    <input
+                      type="text"
+                      maxLength={8}
+                      value={deliveryDrafts[option.id]?.currency ?? option.currency}
+                      onChange={(event) =>
+                        setDeliveryDrafts((prev) => ({
+                          ...prev,
+                          [option.id]: {
+                            ...(prev[option.id] ?? option),
+                            currency: event.target.value.toUpperCase(),
+                          },
+                        }))
+                      }
+                    />
+                  </td>
                   <td data-label="Action">
-                    <button
-                      onClick={() => {
-                        const value = window.prompt('New price', String(option.price));
-                        if (!value) return;
-                        const parsed = Number(value);
-                        if (Number.isNaN(parsed)) return;
-                        void updateDelivery(option, { price: parsed });
-                      }}
-                    >
-                      Update Price
-                    </button>
+                    <div className="admin-inline-actions">
+                      <button
+                        onClick={() => {
+                          const draft = deliveryDrafts[option.id] ?? option;
+                          void updateDelivery(option, {
+                            name: draft.name.trim(),
+                            eta: draft.eta.trim(),
+                            price: Number(draft.price),
+                            currency: (draft.currency || 'EUR').trim().toUpperCase(),
+                          });
+                        }}
+                      >
+                        Save
+                      </button>
+                      <button className="danger" onClick={() => void removeDelivery(option.id)}>
+                        Remove
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
               {!deliveryOptions.length && (
                 <tr>
-                  <td colSpan={5}>No delivery options available.</td>
+                  <td colSpan={6}>No delivery options available.</td>
                 </tr>
               )}
             </tbody>

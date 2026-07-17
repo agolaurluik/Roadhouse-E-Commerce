@@ -1,5 +1,6 @@
 import { ImageWithFallback } from '../ImageWithFallback';
 import { Music, Award, Heart, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import './About.css';
 
 export function About() {
@@ -233,8 +234,8 @@ export function About() {
               Roadhouse Strings difference in person.
             </p>
             <div className="cta-buttons">
-              <a href="#products" className="cta-button cta-primary">Browse Our Collection</a>
-              <a href="#contact" className="cta-button cta-secondary">Visit Our Store</a>
+              <Link to="/products" className="cta-button cta-primary">Browse Our Collection</Link>
+              <Link to="/contact" className="cta-button cta-secondary">Visit Our Store</Link>
             </div>
           </div>
         </div>

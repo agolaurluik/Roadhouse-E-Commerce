@@ -6,6 +6,7 @@ import type { Stripe, StripeCardElement, StripeCardElementChangeEvent, StripeEle
 import "./Checkout.css";
 
 import {
+  clearCart,
   confirmPayment,
   createCheckout,
   createStripeIntent,
@@ -385,10 +386,22 @@ function CheckoutContent() {
     setIsCancelling(true);
     try {
       await releaseCheckoutReservation(isAuthenticated);
+      try {
+        await clearCart(isAuthenticated);
+      } catch (clearErr) {
+        console.warn("Failed to clear cart after checkout cancellation:", clearErr);
+      }
+      window.dispatchEvent(new Event("cart:updated"));
       navigate("/");
     } catch (err: unknown) {
       console.error("Failed to release reservation:", err);
+      try {
+        await clearCart(isAuthenticated);
+      } catch (clearErr) {
+        console.warn("Failed to clear cart after checkout cancellation:", clearErr);
+      }
       // Still navigate even if release fails
+      window.dispatchEvent(new Event("cart:updated"));
       navigate("/");
     }
   };
@@ -474,7 +487,13 @@ function CheckoutContent() {
       }
       await confirmPayment({ orderId, provider: "STRIPE", status: "SUCCESS" });
 
-  setOrderPlaced(true);
+      setOrderPlaced(true);
+
+      try {
+        await clearCart(isAuthenticated);
+      } catch (clearErr) {
+        console.warn("Failed to clear cart after successful checkout:", clearErr);
+      }
 
       window.dispatchEvent(new Event("cart:updated"));
 

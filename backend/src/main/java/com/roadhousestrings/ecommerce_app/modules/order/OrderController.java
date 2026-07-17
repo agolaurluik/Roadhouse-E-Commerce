@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.roadhousestrings.ecommerce_app.modules.order.Order.OrderStatus;
 import com.roadhousestrings.ecommerce_app.modules.order.dto.CheckoutRequest;
 import com.roadhousestrings.ecommerce_app.modules.order.dto.CheckoutResponse;
+import com.roadhousestrings.ecommerce_app.modules.order.dto.DeliveryOptionUpsertRequest;
 import com.roadhousestrings.ecommerce_app.modules.order.dto.ManualRefundRequest;
 import com.roadhousestrings.ecommerce_app.modules.order.dto.ManualRefundResponse;
 import com.roadhousestrings.ecommerce_app.modules.order.dto.OrderResponse;
@@ -78,6 +80,34 @@ public class OrderController {
 	@GetMapping("/checkout/shipping-options")
 	public ResponseEntity<List<ShippingOptionResponse>> shippingOptions() {
 		return ResponseEntity.ok(shippingService.listOptions());
+	}
+
+	@PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN') and @adminTwoFactorAccessEvaluator.hasRequiredAccess(authentication)")
+	@GetMapping("/admin/delivery-options")
+	public ResponseEntity<List<ShippingOptionResponse>> listDeliveryOptionsForAdmin() {
+		return ResponseEntity.ok(shippingService.listAllOptions());
+	}
+
+	@PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN') and @adminTwoFactorAccessEvaluator.hasRequiredAccess(authentication)")
+	@PutMapping("/checkout/shipping-options/{id}")
+	public ResponseEntity<ShippingOptionResponse> updateShippingOption(
+			@PathVariable String id,
+			@Valid @RequestBody DeliveryOptionUpsertRequest request) {
+		return ResponseEntity.ok(shippingService.upsertOption(id, request));
+	}
+
+	@PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN') and @adminTwoFactorAccessEvaluator.hasRequiredAccess(authentication)")
+	@PostMapping("/admin/delivery-options")
+	public ResponseEntity<ShippingOptionResponse> createOrUpdateDeliveryOption(
+			@Valid @RequestBody DeliveryOptionUpsertRequest request) {
+		return ResponseEntity.ok(shippingService.upsertOption(request));
+	}
+
+	@PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN') and @adminTwoFactorAccessEvaluator.hasRequiredAccess(authentication)")
+	@DeleteMapping("/admin/delivery-options/{id}")
+	public ResponseEntity<Void> deleteDeliveryOption(@PathVariable String id) {
+		shippingService.deleteOption(id);
+		return ResponseEntity.noContent().build();
 	}
 
 	@PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN') and @adminTwoFactorAccessEvaluator.hasRequiredAccess(authentication)")

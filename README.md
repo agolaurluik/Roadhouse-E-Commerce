@@ -155,6 +155,8 @@ These are required and will prevent the app from starting without them:
   - Password must be at least 8 characters long
   - Example: `admin@example.com` / `MySecurePassword123`
 
+  All users that are seeded have default a default password ```12345678```. So for testing purposes I recommend same password for admin.
+
 - **`APP_JWT_SECRET`**
   - Used to sign JWT access/refresh tokens
   - Generate: `openssl rand -base64 64`

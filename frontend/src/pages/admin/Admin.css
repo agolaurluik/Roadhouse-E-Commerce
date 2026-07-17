@@ -81,6 +81,7 @@
 .admin-form input,
 .admin-form textarea,
 .admin-form select,
+.admin-table input,
 .admin-table select {
   width: 100%;
   background: rgba(0, 0, 0, 0.35);
@@ -110,6 +111,31 @@
 .admin-inline-actions {
   display: flex;
   gap: 0.45rem;
+}
+
+.admin-delivery-create {
+  display: grid;
+  grid-template-columns: 1.4fr 1.4fr 1.2fr 0.8fr 0.7fr auto;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  align-items: stretch;
+}
+
+.admin-delivery-create > * {
+  min-width: 0;
+}
+
+.admin-delivery-price-cell {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.admin-delivery-price-cell span {
+  white-space: nowrap;
+  color: var(--clr-text-dim);
+  font-size: 0.86rem;
 }
 
 .admin-bulk-upload {
@@ -301,6 +327,10 @@
 
 @media (max-width: 600px) {
   .admin-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-delivery-create {
     grid-template-columns: 1fr;
   }
 }
@@ -1336,6 +1366,15 @@
   .admin-table td {
     padding: 0.55rem;
   }
+
+  .admin-delivery-create {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-delivery-create button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
 }
 
 @media (max-width: 768px) {
@@ -1394,6 +1433,7 @@
   .admin-form input,
   .admin-form textarea,
   .admin-form select,
+  .admin-table input,
   .admin-table select,
   .admin-search-input,
   .admin-search-bar select {
@@ -1500,6 +1540,23 @@
   .admin-table.mobile-stack .admin-action-stack,
   .admin-table.mobile-stack .admin-role-list {
     width: 100%;
+  }
+
+  .admin-table.mobile-stack .admin-delivery-price-cell {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .admin-table.mobile-stack .admin-delivery-price-cell span {
+    font-size: 0.8rem;
+  }
+
+  .admin-table.mobile-stack .admin-inline-actions {
+    gap: 0.4rem;
+  }
+
+  .admin-table.mobile-stack .admin-inline-actions button {
+    flex: 1 1 110px;
   }
 
   .admin-table.mobile-stack .admin-inline-actions {
@@ -1615,6 +1672,18 @@
     grid-template-columns: minmax(72px, 40%) 1fr;
     gap: 0.42rem;
     padding: 0.35rem 0.15rem;
+  }
+
+  .admin-delivery-create {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-delivery-create button {
+    grid-column: auto;
+  }
+
+  .admin-table.mobile-stack .admin-inline-actions button {
+    flex: 1 1 100%;
   }
 
   .admin-table.mobile-stack td::before {

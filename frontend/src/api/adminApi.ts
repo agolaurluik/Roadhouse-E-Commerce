@@ -604,7 +604,10 @@ export async function updateRefundStatus(refundId: number, status: string): Prom
 }
 
 export async function listDeliveryOptions(): Promise<DeliveryOption[]> {
-  return requestJSON<DeliveryOption[]>('/checkout/shipping-options');
+  return requestFirstAvailable<DeliveryOption[]>([
+    () => requestJSON<DeliveryOption[]>('/admin/delivery-options'),
+    () => requestJSON<DeliveryOption[]>('/checkout/shipping-options'),
+  ]);
 }
 
 export async function saveDeliveryOption(option: DeliveryOption): Promise<DeliveryOption> {
@@ -618,6 +621,32 @@ export async function saveDeliveryOption(option: DeliveryOption): Promise<Delive
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(option),
+    }),
+  ]);
+}
+
+export async function createDeliveryOption(option: DeliveryOption): Promise<DeliveryOption> {
+  return requestFirstAvailable<DeliveryOption>([
+    () => requestJSON<DeliveryOption>('/admin/delivery-options', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(option),
+    }),
+    () => requestJSON<DeliveryOption>(`/checkout/shipping-options/${option.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(option),
+    }),
+  ]);
+}
+
+export async function deleteDeliveryOption(id: string): Promise<void> {
+  await requestFirstAvailable<void>([
+    () => requestJSON<void>(`/admin/delivery-options/${id}`, {
+      method: 'DELETE',
+    }),
+    () => requestJSON<void>(`/checkout/shipping-options/${id}`, {
+      method: 'DELETE',
     }),
   ]);
 }
